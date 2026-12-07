@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petrosa - ماشي Avito</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#0a0a12;color:#fff}
+header{padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#0a0a12;z-index:10}
+.logo{font-size:26px;font-weight:900} .logo span{color:#a855f7}
+.live-btn{background:#ff0033;color:#fff;border:none;padding:8px 14px;border-radius:999px;font-weight:800}
+.hero{padding:25px 15px 10px;text-align:center}
+.hero h1{font-size:32px;line-height:1.2} .hero h1 span{background:linear-gradient(90deg,#a855f7,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#aaa;margin-top:8px}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:15px}
+.story{min-width:70px;text-align:center;font-size:12px}
+.story div{width:60px;height:60px;border-radius:50%;border:3px solid #a855f7;display:flex;align-items:center;justify-content:center;font-size:28px;background:#1a1a2e;margin:auto}
+.search{padding:0 15px} .search input{width:100%;padding:14px;background:#1a1a2e;border:1px solid #333;color:#fff;border-radius:15px;font-size:16px;outline:none}
+.feed{padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1a1a2e;border-radius:20px;overflow:hidden;position:relative}
+.card img{width:100%;height:220px;object-fit:cover}
+.badge{position:absolute;top:10px;right:10px;background:#ff0033;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.pi{background:#a855f7}
+.card-body{padding:12px}
+.price{color:#a855f7;font-weight:900;font-size:20px}
+.btns{display:flex;gap:6px;margin-top:8px}
+.btns button{flex:1;border:none;padding:10px;border-radius:12px;font-weight:800;cursor:pointer}
+.wa{background:#25D366;color:#fff} .pi{background:#a855f7;color:#fff}
+.add{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#a855f7,#ff6b35);color:#fff;border:none;padding:15px 30px;border-radius:999px;font-weight:900;font-size:16px;z-index:20;box-shadow:0 10px 30px rgba(168,85,247,.5)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:30;align-items:flex-end;justify-content:center} .modal.open{display:flex}
+.box{background:#1a1a2e;width:100%;max-width:500px;border-radius:25px 25px 0 0;padding:20px} .box input,.box select{width:100%;padding:12px;margin:7px 0;background:#0a0a12;border:1px solid #333;color:#fff;border-radius:12px}
+</style>
+</head>
+<body>
+<header><div class="logo">PET<span>ROSA</span> 💜</div><button class="live-btn">🔴 LIVE</button></header>
+<div class="hero"><h1>ماشي Avito<br><span>هادي Petrosa</span></h1><p>بيع و شري بستيل جديد - فيديو، Live، و خلص بـ Pi</p></div>
+<div class="stories">
+<div class="story"><div>🚗</div>سيارات</div><div class="story"><div>🏍️</div>موتورات</div><div class="story"><div>📱</div>تليفونات</div><div class="story"><div>🐶</div>حيوانات</div><div class="story"><div>🏠</div>ديور</div><div class="story"><div>🎮</div>إلكترونيات</div>
+</div>
+<div class="search"><input id="s" placeholder="🔍 قلب على أي حاجة..." oninput="render()"></div>
+<div class="feed" id="grid"></div>
+<button class="add" onclick="openM()">+ حط إعلان واعر 🔥</button>
+<div class="modal" id="m"><div class="box"><h2>حط إعلان واعر 📢</h2><input id="t" placeholder="شنو كتبيع؟"><input id="p" type="number" placeholder="الثمن بـ Pi"><select id="c"><option>سيارات</option><option>موتورات</option><option>تليفونات</option><option>حيوانات</option><option>ديور</option><option>أخرى</option></select><input id="city" placeholder="المدينة"><input id="ph" placeholder="واتساب"><button style="width:100%;padding:14px;background:#a855f7;color:#fff;border:none;border-radius:12px;font-weight:800" onclick="add()">نشر 🔥</button><button style="width:100%;padding:12px;margin-top:8px;background:#333;color:#fff;border:none;border-radius:12px" onclick="closeM()">إلغاء</button></div></div>
+<script>
+const Pi=window.Pi; Pi.init({version:"2.0",sandbox:true});
+let ads=JSON.parse(localStorage.getItem('petrosa_new')||'null')||[
+{title:"Dacia Logan 2018 - نقية",price:2500,cat:"سيارات",city:"وجدة",phone:"0612345678",img:"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=600",live:true},
+{title:"Yamaha 125 - كيدور",price:800,cat:"موتورات",city:"كازا",phone:"0612345678",img:"https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600",live:false},
+{title:"iPhone 13 Pro",price:350,cat:"تليفونات",city:"فاس",phone:"0612345678",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=600",live:true},
+{title:"مالينوا أصلي",price:120,cat:"حيوانات",city:"وجدة",phone:"0612345678",img:"https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600",live:false},
+{title:"شقة فخمة 70m",price:5000,cat:"ديور",city:"أكادير",phone:"0612345678",img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600",live:false},
+{title:"PS5 جديد",price:250,cat:"إلكترونيات",city:"وجدة",phone:"0612345678",img:"https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=600",live:true},
+];
+function save(){localStorage.setItem('petrosa_new',JSON.stringify(ads))}
+function render(){
+let q=(document.getElementById('s').value||'').toLowerCase();
+let l=ads.filter(a=>(a.title+a.city).toLowerCase().includes(q));
+document.getElementById('grid').innerHTML=l.map(a=>`<div class="card"><img src="${a.img}">${a.live?'<div class="badge">🔴 LIVE</div>':'<div class="badge pi">💜 Pi فقط</div>'}<div class="card-body"><div style="font-size:12px;color:#a855f7">${a.cat}</div><b>${a.title}</b><div class="price">${a.price} Pi</div><div style="color:#aaa;font-size:12px">📍 ${a.city}</div><div class="btns"><button class="wa" onclick="window.open('https://wa.me/212${a.phone.replace(/^0/,'')}','_blank')">واتساب</button><button class="pi" onclick="pay(${a.price},'${a.title}')">💜 خلص</button></div></div></div>`).join('');
+}
+function openM(){document.getElementById('m').classList.add('open')}
+function closeM(){document.getElementById('m').classList.remove('open')}
+function add(){let t=document.getElementById('t').value,p=document.getElementById('p').value;if(!t||!p){alert('عمر العنوان و الثمن');return;}ads.unshift({title:t,price:Number(p),cat:document.getElementById('c').value,city:document.getElementById('city').value||'المغرب',phone:document.getElementById('ph').value||'0612345678',img:'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600',live:false});save();closeM();render();alert('تنشر ✅');}
+async function pay(a,t){try{await Pi.authenticate(['username','payments'],()=>{});await Pi.createPayment({amount:a,memo:t,metadata:{t}},{onReadyForServerApproval:()=>{},onReadyForServerCompletion:()=>{alert('✅ تم الخلاص')},onCancel:()=>{},onError:(e)=>{alert(e.message)}});}catch(e){alert('حل في Pi Browser');}}
+render();
+</script>
+</body>
+</html>
+
