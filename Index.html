@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petrosa - Pet Shop</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#fff7f0;color:#222}
+header{background:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 15px rgba(0,0,0,.08);position:sticky;top:0;z-index:10}
+.logo{font-size:26px;font-weight:900} .logo span{color:#ff6b35}
+.btn{background:#6a1b9a;color:#fff;border:none;padding:12px 20px;border-radius:999px;font-weight:700;cursor:pointer}
+.hero{padding:50px 20px;text-align:center;background:linear-gradient(135deg,#ffe8d6,#e1bee7)}
+.hero h1{font-size:38px;line-height:1.1} .hero h1 span{color:#6a1b9a}
+.hero p{margin:15px 0 25px;color:#555}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 25px rgba(0,0,0,.08)}
+.card img{width:100%;height:150px;object-fit:cover}
+.card-body{padding:14px} .price{color:#ff6b35;font-weight:900;font-size:18px;margin:6px 0}
+.add{width:100%;background:#111;color:#fff;border:none;padding:11px;border-radius:12px;font-weight:700;cursor:pointer}
+.cart{margin:0 20px 30px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08)}
+footer{text-align:center;padding:20px;color:#888}
+@media(max-width:500px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Pet<span>rosa</span> 🐾</div>
+<button class="btn" onclick="loginPi()">Login with Pi</button>
+</header>
+
+<section class="hero">
+<h1>Everything Your Pet Loves,<br><span>Pay with Pi 💜</span></h1>
+<p>Premium food, toys & care for dogs & cats. Fast delivery in Morocco.</p>
+<button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+<p id="user" style="margin-top:12px;font-weight:700"></p>
+</section>
+
+<div class="grid" id="shop">
+<div class="card"><img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=600"><div class="card-body"><h3>Premium Dog Food 5kg</h3><p>Healthy & tasty for all breeds</p><div class="price">12 Pi</div><button class="add" onclick="addToCart('Premium Dog Food',12)">Add to Cart</button></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600"><div class="card-body"><h3>Premium Cat Food 3kg</h3><p>For happy & active cats</p><div class="price">9 Pi</div><button class="add" onclick="addToCart('Premium Cat Food',9)">Add to Cart</button></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1535930891776-0c2f6b7de1a1?w=600"><div class="card-body"><h3>Pet Toy Bundle</h3><p>5 fun toys for dogs & cats</p><div class="price">5 Pi</div><button class="add" onclick="addToCart('Toy Bundle',5)">Add to Cart</button></div></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600"><div class="card-body"><h3>Pet Care Kit</h3><p>Shampoo, brush & care</p><div class="price">7 Pi</div><button class="add" onclick="addToCart('Care Kit',7)">Add to Cart</button></div></div>
+</div>
+
+<div class="cart">
+<h2>🛒 Your Cart</h2>
+<p id="cartItems" style="margin:10px 0">Cart is empty</p>
+<h3>Total: <span id="total">0</span> Pi</h3>
+<br>
+<button class="btn" style="width:100%;padding:15px;font-size:16px" onclick="payWithPi()">Pay with Pi 💜</button>
+<p id="status" style="margin-top:10px;text-align:center"></p>
+</div>
+
+<footer>© 2026 Petrosa - Made with ❤️ in Morocco</footer>
+
+<script>
+const Pi = window.Pi;
+Pi.init({version:"2.0", sandbox:true});
+let cart=[], total=0;
+function addToCart(name,price){cart.push({name,price}); total+=price; updateCart();}
+function updateCart(){
+document.getElementById('cartItems').innerText = cart.length ? cart.map(c=>c.name+' - '+c.price+' Pi').join('\n') : 'Cart is empty';
+document.getElementById('total').innerText = total;
+}
+async function loginPi(){
+try{
+const auth = await Pi.authenticate(['username','payments'], (p)=>{});
+document.getElementById('user').innerText = 'Welcome, @' + auth.user.username + ' 💜';
+document.getElementById('status').innerText = 'Logged in!';
+}catch(e){alert('Please open in Pi Browser');}
+}
+async function payWithPi(){
+if(total===0){alert('Add something to cart first!'); return;}
+document.getElementById('status').innerText = 'Creating payment...';
+try{
+await Pi.createPayment({amount: total, memo: 'Petrosa Order', metadata:{order: Date.now()}}, {
+onReadyForServerApproval: (id)=>{document.getElementById('status').innerText='Payment approved: '+id},
+onReadyForServerCompletion: (id,tx)=>{document.getElementById('status').innerText='✅ Payment Done! Thank you!'},
+onCancel: ()=>{document.getElementById('status').innerText='Payment cancelled'},
+onError: (e)=>{document.getElementById('status').innerText='Error: '+e.message}
+});
+}catch(e){document.getElementById('status').innerText='Open this site in Pi Browser to pay';}
+}
+</script>
+</body>
+</html>
